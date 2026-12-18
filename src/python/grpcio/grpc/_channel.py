@@ -2072,8 +2072,6 @@ class Channel(grpc.Channel):
         self._call_state = _ChannelCallState(self._channel)
         self._connectivity_state = _ChannelConnectivityState(self._channel)
         cygrpc.fork_register_channel(self)
-        if cygrpc.g_gevent_activated:
-            cygrpc.gevent_increment_channel_count()
 
     def _get_registered_call_handle(self, method: str) -> int:
         """
@@ -2221,8 +2219,6 @@ class Channel(grpc.Channel):
         self._unsubscribe_all()
         self._channel.close(cygrpc.StatusCode.cancelled, "Channel closed!")
         cygrpc.fork_unregister_channel(self)
-        if cygrpc.g_gevent_activated:
-            cygrpc.gevent_decrement_channel_count()
 
     def _postfork_child(self) -> None:
         self._channel.cancel_calls_on_fork(
